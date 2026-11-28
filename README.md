@@ -1,181 +1,175 @@
-# ✨ My Hyprland Config ✨(Beta version)
-#### ⭐ If this helps you, please leave a star ⭐
- 
-## 
-![image](./screenshots/neovim_cava.png)
-##
-![image](./screenshots/rofi.png)
-## 
-![image](./screenshots/fastfetch_cmatrix.png)
-##
+# Hyprland dotfiles
 
-A beautiful, feature-rich Hyprland configuration with modern aesthetics and smooth animations. This setup includes carefully curated themes, scripts, and configurations for a premium Linux desktop experience.
+A keyboard-first Hyprland desktop on Arch Linux. Every panel is written in
+[Quickshell](https://quickshell.org): the app launcher, wallpaper picker, theme
+picker, clipboard, emoji picker and keybind cheat sheet all share one dark glass
+style, and one command recolors the whole desktop, Dolphin included.
 
-> 🙏 **Special Thanks**: This configuration is built upon the excellent work by [JaKooLit](https://github.com/JaKooLit). Check out their repository for more amazing Hyprland configurations!
+![Desktop with floating kitty windows](./screenshots/desktop.png)
 
-## ✨ Features
+## Screenshots
 
-- 🎨 **Beautiful Themes**: Dark/Light mode support with multiple color schemes
-- 🎵 **Media Integration**: Rofi-based music player with online stations support
-- 📱 **Modern UI**: Clean notification system with SwayNC
-- 🎮 **Gaming Mode**: Toggle for optimal gaming performance
-- 🖼️ **Wallpaper Effects**: Dynamic wallpaper management with wallust
-- ⌨️ **Smart Keybindings**: Intuitive shortcuts and quick settings menu
-- 📊 **System Monitoring**: Built-in system update and monitoring scripts
-- 🔧 **Easy Customization**: User-friendly configuration management
+| | |
+|---|---|
+| ![App launcher](./screenshots/launcher.png) | ![btop, yazi and Neovim in tmux](./screenshots/workspace.png) |
+| App launcher (`Super+D`) | Floating windows: btop, yazi and Neovim in tmux |
+| ![Wallpaper picker](./screenshots/wallpapers.png) | ![Theme picker](./screenshots/themes.png) |
+| Wallpaper picker (`Super+W`) | Theme picker (`Super+Shift+T`) |
+| ![Top bar and control panel](./screenshots/island.png) | ![Keybind cheat sheet](./screenshots/keybinds.png) |
+| Top bar with its control panel open | Keybind cheat sheet (`Super+F1`) |
+| ![Dolphin](./screenshots/dolphin.png) | ![Nord, Gruvbox and Rose Pine](./screenshots/themes-compare.png) |
+| Dolphin with the matching theme | The launcher in Nord, Gruvbox and Rose Pine |
 
-## 📦 What's Included
+## What is included
 
-- **Hyprland**: Window manager configuration with animations
-- **Waybar**: Status bar with custom modules
-- **Rofi**: Application launcher and various menus (emoji picker, music player, etc.)
-- **SwayNC**: Notification daemon with custom styling
-- **Kitty**: Terminal emulator configuration
-- **Neovim**: Enhanced text editor setup with LazyVim
-- **CAVA**: Audio visualizer integration
+- **Hyprland**: configuration written in Lua (`hypr/lua/`), master layout,
+  window rules, and keybinds with descriptions that feed the cheat sheet.
+- **Quickshell panels** (`quickshell/`): app launcher with fuzzy search and
+  frecency, wallpaper picker, theme picker, clipboard history, emoji picker, web
+  search, power menu, monitor layout and keybind cheat sheet. Lists scroll with
+  momentum like a web page.
+- **Top bar** (`quickshell/latto/`): workspaces, keep awake, notifications,
+  network, Bluetooth, volume, battery and clock, with an island in the middle
+  for media, agent activity, notifications and quick controls.
+- **Theme system** (`themes/`): seven themes that recolor Quickshell, the
+  top bar, Dolphin and other Qt apps (through Kvantum and qt6ct) and the folder
+  icons.
+- **Dolphin** as the file manager, with floating, centered dialogs. File pickers
+  use the KDE dialog through the desktop portal once `xdg-desktop-portal-kde`
+  is installed.
+- **Kitty**, **Neovim** (LazyVim), **tmux**, **cava** and **yazi**
+  configurations.
 
-## 🚀 Quick Installation
+## Keybinds
 
-### Prerequisites
-Make sure you have the following installed:
-- Hyprland
-- Git
-- Basic development tools
-- [JaKooLit base config](https://github.com/JaKooLit/Arch-Hyprland)
+The full list is one keypress away: `Super+F1` opens a searchable cheat sheet
+built from the live Hyprland binds. The ones used most:
 
-### Installation Steps
+| Keys | Action |
+|---|---|
+| `Super+D` | App launcher. Type `>` to run a command, `=` to calculate, `?` to search the web |
+| `Super+W` | Wallpaper picker |
+| `Super+Shift+T` | Theme picker |
+| `Super+V` | Clipboard history |
+| `Super+M` | Emoji picker |
+| `Alt+Space` | Web search |
+| `Super+F1` | Keybind cheat sheet |
+| `Ctrl+Alt+P` | Power menu |
+| `Super+B`, `Super+C`, `Super+E`, `Super+O`, `Super+K` | Browser, VS Code, Dolphin, Obsidian, terminal: focus the open window or start one. Add `Ctrl` for a new window |
+| `Super+S` | Move the focused window to the main slot |
+| `Super+$` and `Super+^` | Rotate the tiled windows forward and back |
+| `Super+Shift+S` | Screenshot of an area, then edit it |
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Fadilix/dotfiles
-   cd dotfiles
-   ```
+The rotate keys are bound to the physical keys next to Enter, so they work on
+AZERTY and QWERTY keyboards alike.
 
-2. **Make scripts executable**
-   ```bash
-   chmod +x install.sh restore.sh
-   ```
+## Themes
 
-3. **Install the configuration**
-   ```bash
-   ./install.sh
-   ```
-
-4. **Restore your previous config** (In case you wanna go back after installing my config)
-   ```bash
-   ./restore.sh
-   ```
-
-5. **Run the refresh command to apply the changes**
-   ```bash
-   ~/.config/hypr/scripts/Refresh.sh
-   ```
-
-6. **Fonts enhancing and smoothing**
-   ```bash
-   ./font_smoothing.sh # this will make the font look sharper and smoother
-   ```
-
-### Configuration Management
-
-Most user configurations can be found in:
-- `~/.config/hypr/UserConfigs/` - User-specific settings
-- `~/.config/hypr/UserScripts/` - Custom scripts
-
-### Libinput keyboard pairing for touchpad disable-while-typing
-
-See [`libinput/README.md`](libinput/README.md) for the setup, verification, and
-removal steps.
-
-## 🛠️ Customization
-
-### Themes
-## Themes (Quickshell, top bar, Dolphin)
-
-Press `Super+Shift+T` for the theme picker, or use the `theme` command:
+Open the picker with `Super+Shift+T`, or use the `theme` command:
 
 ```sh
-theme list            # themes available, * marks the current one
+theme list            # the current theme is marked with *
 theme set nord        # glass, catppuccin-mocha, gruvbox, nord, rose-pine, tokyo-night, wallpaper
 ```
 
-A theme recolors the Quickshell panels, the latto bar, Dolphin and other Qt apps (through Kvantum and qt6ct)
-and the folder icons. Fonts, kitty and Neovim are not touched. Themes are JSON files in `themes/themes/`;
-copy one to make your own. `wallpaper` follows the current wallpaper's colors.
+- Quickshell and the top bar change color immediately. Open Dolphin windows
+  close and reopen in place, in the same folder, because Qt apps only read their
+  colors at startup.
+- `wallpaper` takes its colors from the current wallpaper and follows it when
+  the wallpaper changes.
+- Fonts, kitty and Neovim are never changed.
+- Each theme is a small JSON file in `themes/themes/`. Copy one and edit the
+  colors to make your own.
 
-Multiple theme options are available. Use the quick settings menu to:
-- Switch between dark/light modes
-- Change Rofi themes
-- Modify Kitty terminal themes
-- Adjust monitor profiles
+## Installation
 
-### Remap the copilot key to CTRL
-To do this i used keyd
+Requirements: Arch Linux with Hyprland, Quickshell, Kvantum, qt6ct and the
+Papirus icon theme. The base setup comes from
+[JaKooLit's Arch-Hyprland](https://github.com/JaKooLit/Arch-Hyprland).
 
+```bash
+git clone https://github.com/Fadilix/dotfiles
+cd dotfiles
+chmod +x install.sh restore.sh
+./install.sh
 ```
+
+`install.sh` backs up your current configuration to `~/backup`, copies these
+folders into `~/.config`, puts the `theme` command on your `PATH` and applies
+the Glass theme. To go back to your previous configuration:
+
+```bash
+./restore.sh
+```
+
+Then reload Hyprland with `hyprctl reload` or log out and back in.
+
+The top bar is based on latto. Install latto first, then these files bring back
+the customized version. Its demo video and compiled agent are not included in
+this repository.
+
+To copy your current `~/.config` back into the repository, run
+`./fetch_latest_config.sh`. It skips backups, caches and wallpapers.
+
+### Sharper fonts
+
+```bash
+./font_smoothing.sh
+```
+
+## Tips
+
+### Remap the Copilot key to Ctrl
+
+Install [keyd](https://github.com/rvaiya/keyd):
+
+```bash
 yay -S keyd
-
 ```
-And to use it, it is very simple. You have to create this file 
 
-```
-sudo vim /etc/keyd/default.conf
+Create `/etc/keyd/default.conf`:
 
-```
-Paste this code in to remap the copilot key to rightcontrol
-
-```[ids]
-
+```ini
+[ids]
 *
 
 [main]
-
-# Maps the windows copilot key to rightcontrol
+# The Copilot key sends Shift+Meta+F23: map it to the right Ctrl
 leftshift+leftmeta+f23 = rightcontrol
-~
-
-```
-And then you have to reload the keyd and enable its service  
-```
-sudo keyd reload
-sudo systemctl enable keyd && sudo systemctl start keyd
-
 ```
 
-### Adding Your Own Scripts
+Then enable it:
 
-Place custom scripts in `~/.config/hypr/UserScripts/` and they'll be integrated into the system.
-
-### prevent pc to shutdown drectly when hitting on the powerbutton
-- Edit the `/etc/systemd/logind.conf` file and uncomment the line `#HandlePowerKey=powerOff` and change the `powerOff` to `ignore`
-- Restart the systemd login service 
 ```bash
-sudo systemctl restart systemd-logind.service
-
+sudo systemctl enable --now keyd
+sudo keyd reload
 ```
-- Reboot your pc.
 
-### Common Issues
+### Keep the power button from shutting down immediately
 
-1. **Installation fails**: Make sure all dependencies are installed
-2. **Themes not applying**: Try logging out and back in
-3. **Scripts not working**: Check file permissions with `chmod +x`
+1. In `/etc/systemd/logind.conf`, uncomment `#HandlePowerKey=poweroff` and set
+   it to `ignore`.
+2. Restart the login service with `sudo systemctl restart systemd-logind.service`,
+   or reboot.
 
-### Getting Help
+### Touchpad: ignore it while typing
 
-If you encounter issues:
-1. Check the [Issues](https://github.com/Fadilix/dotfiles/issues) section
-2. Review the original [JaKooLit repository](https://github.com/JaKooLit) for additional documentation
-3. Open a new issue with detailed information about your problem
+See [`libinput/README.md`](libinput/README.md) for the setup, how to check it
+works, and how to remove it.
 
+## Troubleshooting
 
-## 🌟 Acknowledgments
+- **A panel does not open**: check `qs log -p ~/.config/quickshell`. Quickshell
+  keeps the last working configuration running when a file has an error.
+- **Dolphin keeps its old colors**: close it and open it again; Qt apps read
+  their theme at startup.
+- **Scripts do nothing**: make sure they are executable with `chmod +x`.
 
-- [JaKooLit](https://github.com/JaKooLit) - Original configuration and inspiration
-- Hyprland community - For the amazing window manager
-- All contributors to the various tools and themes used
+For anything else, open an [issue](https://github.com/Fadilix/dotfiles/issues).
 
----
+## Credits
 
-**Enjoyed this configuration?** ⭐ Star this repository and follow for more awesome Linux setups!
-
+- [JaKooLit](https://github.com/JaKooLit), for the original configuration this
+  one grew from.
+- The Hyprland and Quickshell projects.
+- Catppuccin, Gruvbox, Nord, Rose Pine and Tokyo Night, for their palettes.

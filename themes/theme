@@ -170,7 +170,7 @@ def apply(name):
     atomic(f'{ROOT}/current.json', json.dumps(t, indent=2) + '\n')
     for inst in (f'{HOME}/.config/quickshell', f'{HOME}/.config/quickshell/latto'):
         subprocess.run(['qs', '-p', inst, 'ipc', 'call', 'theme', 'reload'], capture_output=True, timeout=5)
-    reopen_dolphin()
+    if not os.environ.get('THEME_NO_REOPEN'): reopen_dolphin()
     print(f'theme: {t["label"]}')
 
 def current():
