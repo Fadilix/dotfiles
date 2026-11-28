@@ -92,6 +92,14 @@ copy_configs() {
     run rsync -a --delete "${excludes[@]}" "$DOTFILES_DIR/$dir/" "$HOME/.config/$dir/"
     ok "$dir"
   done
+  local entry src dest
+  for entry in "${CONFIG_FILES[@]}"; do
+    src=${entry%%:*} dest=${entry#*:}
+    [ -f "$DOTFILES_DIR/$src" ] || { warn "$src is missing from the repo, skipped"; continue; }
+    run mkdir -p "$HOME/$(dirname "$dest")"
+    run cp "$DOTFILES_DIR/$src" "$HOME/$dest"
+    ok "$(basename "$dest")"
+  done
   run find "$HOME/.config/hypr" "$HOME/.config/quickshell" "$HOME/.config/themes" -type f \( -name '*.sh' -o -name theme -o -name latto \) -exec chmod +x {} +
 }
 
@@ -146,7 +154,7 @@ main() {
   [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
   printf '\n'
   para "Installs the packages this desktop needs, backs up your current"
-  para "configs, then puts these in ~/.config:"
+  para "configs, then puts these in ~/.config (plus Dolphin's settings):"
   printf '\n'
   columns "${CONFIG_DIRS[@]}"
   printf '\n'

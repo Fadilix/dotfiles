@@ -11,6 +11,25 @@ ORIGINAL_BACKUP_FILE="$STATE_DIR/original-backup"
 # Repo folders installed to ~/.config/<name>.
 CONFIG_DIRS=(hypr quickshell themes qt6ct xdg-desktop-portal pypr kitty nvim tmux yazi cava)
 
+# Single config files: repo path, then where it goes under $HOME.
+CONFIG_FILES=(
+  "dolphin/dolphinrc:.config/dolphinrc"
+)
+
+# clean_config REPO_PATH: drops what the theme command or the app rewrites on
+# its own (Dolphin's view colors and timestamp), so the repo copy stays stable.
+clean_config() {
+  case $1 in
+    dolphin/dolphinrc)
+      awk '
+        /^\[/ { skip = ($0 == "[Colors:View]") }
+        skip || /^ViewPropsTimestamp=/ { next }
+        { print }
+      ' | cat -s ;;
+    *) cat ;;
+  esac
+}
+
 # Everything install.sh can write, relative to $HOME. Backups and restores
 # cover exactly this list, so a restore puts every one of these paths back
 # the way it was, and removes the ones that did not exist before.

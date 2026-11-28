@@ -89,6 +89,9 @@ remove_added_packages() {
 
 main() {
   require_arch
+  title "Hyprland dotfiles" "restore"
+  [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
+  printf '\n'
   local src
   if [ -n "$TARGET" ]; then
     src="$BACKUP_ROOT/$(basename "$TARGET")"
@@ -100,9 +103,7 @@ main() {
   fi
   [ -f "$src/manifest" ] || die "Not a backup: $src"
 
-  title "Hyprland dotfiles" "restore"
-  [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
-  printf '\n'
+  [ "$CHOOSE" = 1 ] && printf '\n'
   para "Puts back the configs from $(backup_date "$src")"
   para "$src"
   [ "$src" = "$(original_backup || true)" ] && para "This is your setup from before the first install."

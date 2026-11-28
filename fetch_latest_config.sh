@@ -34,6 +34,21 @@ for dir in "${CONFIG_DIRS[@]}"; do
   ok "$dir"
 done
 
+for entry in "${CONFIG_FILES[@]}"; do
+  src=${entry#*:} dest=${entry%%:*}
+  if [ ! -f "$HOME/$src" ]; then
+    warn "~/$src not found, skipped"
+    continue
+  fi
+  if [ "$DRY_RUN" = 1 ]; then
+    clean_config "$dest" < "$HOME/$src" | cmp -s - "$DOTFILES_DIR/$dest" || info "would update $dest"
+  else
+    mkdir -p "$DOTFILES_DIR/$(dirname "$dest")"
+    clean_config "$dest" < "$HOME/$src" > "$DOTFILES_DIR/$dest"
+    ok "$(basename "$dest")"
+  fi
+done
+
 if [ -f "$HOME/.zshrc" ]; then
   if [ "$DRY_RUN" = 1 ]; then
     cmp -s "$HOME/.zshrc" "$DOTFILES_DIR/.zshrc" || info "would update .zshrc"

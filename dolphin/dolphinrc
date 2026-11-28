@@ -1,0 +1,40 @@
+[CompactMode]
+IconSize=22
+PreviewSize=32
+
+[DetailsMode]
+ExpandableFolders=true
+IconSize=22
+PreviewSize=32
+
+[General]
+BrowseThroughArchives=true
+ConfirmClosingMultipleTabs=false
+GlobalViewProps=true
+OpenExternallyCalledFolderInNewTab=false
+RememberOpenedTabs=true
+ShowFullPath=true
+ShowFullPathInTitlebar=true
+ShowSelectionToggle=false
+ShowZoomSlider=false
+UseTabForSwitchingSplitView=true
+Version=202
+
+[IconsMode]
+IconSize=64
+MaximumTextLines=2
+PreviewSize=80
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PreviewSettings]
+Plugins=appimagethumbnail,blenderthumbnail,comicbookthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,fontthumbnail,imagethumbnail,jpegthumbnail,kraorathumbnail,mltpreview,opendocumentthumbnail,psthumbnail,qtvirtuallocationthumbnail,rawthumbnail,svgthumbnail,ffmpegthumbs,gsthumbnail,mobithumbnail,audiothumbnail
+
+[UiSettings]
+ColorScheme=qt6ct
+
