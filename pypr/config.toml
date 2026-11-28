@@ -10,13 +10,12 @@ plugins = [
   "workspaces_follow_focus",
 ]
 
-# using variables for demonstration purposes (not needed)
 [pyprland.variables]
 term_classed = "kitty --class"
 
 [scratchpads.term]
 animation = "fromTop"
-command = "[term_classed] main-dropterm"
+command = "[term_classed] main-dropterm --override remember_window_size=no"
 class = "main-dropterm"
 size = "75% 60%"
 max_size = "1920px 100%"

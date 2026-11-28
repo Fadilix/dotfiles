@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-notif="$HOME/.config/swaync/images/bell.png"
+notif="$HOME/.config/hypr/icons/bell.png"
 layout=$(hyprctl getoption general:layout -j | jq -r '.str')
 
 case "$layout" in

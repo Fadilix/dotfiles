@@ -1,7 +1,7 @@
 #!/bin/bash
 # Script to manage the backlight of the computer
 
-iDIR="$HOME/.config/swaync/icons"
+iDIR="$HOME/.config/hypr/icons"
 notification_timeout=1000
 
 # Get brightness

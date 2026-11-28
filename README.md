@@ -83,39 +83,50 @@ theme set nord        # glass, catppuccin-mocha, gruvbox, nord, rose-pine, tokyo
 
 ## Installation
 
-Requirements: Arch Linux with Hyprland, Quickshell, Kvantum, qt6ct and the
-Papirus icon theme. The base setup comes from
-[JaKooLit's Arch-Hyprland](https://github.com/JaKooLit/Arch-Hyprland).
+For Arch Linux. The installer brings in the packages this desktop needs and
+nothing else: Hyprland, Quickshell, the Qt theming tools, fonts, the tools the
+keybinds call (screenshots, clipboard, volume, brightness), and kitty, Neovim,
+tmux, yazi and cava. It installs yay first if you don't have it.
 
 ```bash
 git clone https://github.com/Fadilix/dotfiles
 cd dotfiles
-chmod +x install.sh restore.sh
+./install.sh --dry-run   # see what it would do
 ./install.sh
 ```
 
-`install.sh` backs up your current configuration to `~/backup`, copies these
-folders into `~/.config`, puts the `theme` command on your `PATH` and applies
-the Glass theme. To go back to your previous configuration:
+Before it copies anything, `install.sh` backs up every file it is about to
+replace to `~/.dotfiles-backups`. The first backup is kept as your original
+setup, so installing again never overwrites it. It also writes down which
+packages it installed that you did not already have.
+
+Two extras are off by default and offered during the install:
+
+- `--with-zsh` installs the `.zshrc` with oh-my-zsh, zoxide and fzf
+- `--with-kde-portal` uses KDE file dialogs in every app (about 50 KDE packages)
+
+### Going back
 
 ```bash
 ./restore.sh
 ```
 
-Then reload Hyprland with `hyprctl reload` or log out and back in.
-
-The top bar is based on latto. Install latto first, then these files bring back
-the customized version. Its demo video and compiled agent are not included in
-this repository.
-
-To copy your current `~/.config` back into the repository, run
-`./fetch_latest_config.sh`. It skips backups, caches and wallpapers.
-
-### Sharper fonts
+This puts back the configs you had before the first install, and removes the
+ones that did not exist then. It then offers to uninstall the packages the
+install added. Packages you already had are never touched. Your current
+configs are backed up first, so a restore can be undone too.
 
 ```bash
-./font_smoothing.sh
+./backup.sh               # back up your current configs
+./backup.sh --list        # list the backups
+./restore.sh --list       # restore any backup, not only the original
 ```
+
+### Keeping the repo up to date
+
+`./fetch_latest_config.sh` copies your live configs back into the repository.
+It skips machine-specific files such as the monitor profile, usage counters
+and the current theme.
 
 ## Tips
 

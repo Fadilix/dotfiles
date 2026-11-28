@@ -1,162 +1,128 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Puts back the configs you had before installing, and can remove the
+# packages the install added.
+#
+#   ./restore.sh                   restore the setup from before the first install
+#   ./restore.sh --list            choose from all backups
+#   ./restore.sh --backup NAME     restore a specific backup (see ./backup.sh --list)
+#   ./restore.sh --dry-run         show what would happen, change nothing
+#   ./restore.sh --yes             no questions, default answers
+#
+# Your current configs are backed up first, so a restore can be undone too.
 
-set -e
+set -euo pipefail
+source "$(dirname "$(readlink -f "$0")")/lib/common.sh"
 
-# ANSI color codes
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
-CYAN='\033[0;36m'
-WHITE='\033[1;37m'
-BOLD='\033[1m'
-DIM='\033[2m'
-RESET='\033[0m'
+CHOOSE=0 TARGET=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    --dry-run) DRY_RUN=1 ;;
+    --yes|-y) ASSUME_YES=1 ;;
+    --list) CHOOSE=1 ;;
+    --backup) shift; TARGET=${1:-}; [ -n "$TARGET" ] || die "--backup needs a name" ;;
+    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) die "Unknown option: $1 (see --help)" ;;
+  esac
+  shift
+done
 
-# Status symbols
-CHECK="✓"
-CROSS="✗"
-ARROW=">"
-INFO="i"
-
-# Config directories to restore
-folders=(
-  "cava"
-  "hypr"
-  "kitty"
-  "nvim"
-  "rofi"
-  "swaync"
-  "tmux"
-  "quickshell"
-  "themes"
-  "qt6ct"
-  "xdg-desktop-portal"
-)
-
-error_exit() {
-  echo -e "\n${RED}${CROSS} Error: $1${RESET}" >&2
-  exit 1
-}
-
-# Progress bar with percentage
-show_progress() {
-  local current=$1
-  local total=$2
-  local percentage=$((current * 100 / total))
-  local dots=$((current * 20 / total))
-
-  printf "\r${CYAN}Progress: ["
-  for ((i = 0; i < dots; i++)); do printf "#"; done
-  for ((i = dots; i < 20; i++)); do printf "."; done
-  printf "] ${WHITE}%d%% ${DIM}(%d/%d)${RESET}" $percentage $current $total
-}
-
-print_header() {
-  local title="$1"
-  echo -e "\n${BOLD}${BLUE}===========================================${RESET}"
-  echo -e "${BOLD}${WHITE}  $title${RESET}"
-  echo -e "${BOLD}${BLUE}===========================================${RESET}"
-}
-
-print_success() {
-  echo -e "${GREEN}${CHECK} $1${RESET}"
-}
-
-print_warning() {
-  echo -e "${YELLOW}! $1${RESET}"
-}
-
-print_info() {
-  echo -e "${CYAN}${ARROW} $1${RESET}"
-}
-
-restore_configs() {
-  print_header "Restoring Configuration Files"
-
-  local total=${#folders[@]}
-  local current=0
-  local restored=0
-  local skipped=0
-
-  for folder in "${folders[@]}"; do
-    current=$((current + 1))
-    show_progress $current $total
-
-    if [ -d "$HOME/backup/$folder" ]; then
-      cp -r "$HOME/backup/$folder" "$HOME/.config/" || error_exit "Failed to restore $folder"
-      echo -e "\n${GREEN}${CHECK} Restored: $folder${RESET}"
-      restored=$((restored + 1))
-    else
-      echo -e "\n${YELLOW}! Backup for $folder not found, skipping${RESET}"
-      skipped=$((skipped + 1))
-    fi
-    sleep 0.1
+pick_backup() {
+  local backups=() dir i=1 choice original
+  mapfile -t backups < <(list_backups)
+  [ ${#backups[@]} -gt 0 ] || die "No backups found in $BACKUP_ROOT"
+  original=$(original_backup || true)
+  for dir in "${backups[@]}"; do
+    local mark=''
+    [ "$dir" = "$original" ] && mark='  (before the first install)'
+    printf '      %s%2d%s  %s  %s%-12s%s%s\n' "$ACCENT" "$i" "$RESET" "$(backup_date "$dir")" "$DIM" "$(backup_reason "$dir")" "$mark" "$RESET" >&2
+    i=$((i + 1))
   done
+  printf '\n      %s?%s  Restore which one? %s[1-%s]%s ' "$ACCENT" "$RESET" "$DIM" "${#backups[@]}" "$RESET" >&2
+  read -r choice
+  [[ $choice =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le ${#backups[@]} ] || die "No backup chosen."
+  printf '%s\n' "${backups[$((choice - 1))]}"
+}
 
-  echo -e "\n"
-  print_info "Restoring .zshrc..."
-  if [ -f "$HOME/backup/.zshrc" ]; then
-    cp "$HOME/backup/.zshrc" "$HOME/" || error_exit "Failed to restore .zshrc"
-    print_success "Restored .zshrc"
-    restored=$((restored + 1))
-  else
-    print_warning ".zshrc backup not found, skipping"
-    skipped=$((skipped + 1))
+restore_from() {
+  local src=$1 state path
+  while IFS=$'\t' read -r state path; do
+    [ -n "$path" ] || continue
+    case $path in /*|*..*) warn "skipped unsafe path in manifest: $path"; continue ;; esac
+    if [ -e "$HOME/$path" ] || [ -L "$HOME/$path" ]; then
+      run rm -rf "${HOME:?}/$path"
+    fi
+    if [ "$state" = present ]; then
+      run mkdir -p "$HOME/$(dirname "$path")"
+      run cp -a "$src/files/$path" "$HOME/$path"
+      ok "restored ~/$path"
+    else
+      info "removed ~/$path (it did not exist before)"
+    fi
+  done < "$src/manifest"
+}
+
+remove_added_packages() {
+  [ -s "$ADDED_PACKAGES_FILE" ] || { info "The install did not add any packages."; return; }
+  local still=() p
+  while IFS= read -r p; do
+    [ -n "$p" ] && is_installed "$p" && still+=("$p")
+  done < "$ADDED_PACKAGES_FILE"
+  [ ${#still[@]} -gt 0 ] || { info "The packages the install added are already gone."; return; }
+
+  section "Packages"
+  info "The install added ${#still[@]} packages you did not have before:"
+  columns "${still[@]}"
+  confirm "Remove them too (with their unused dependencies)?" n || { info "Packages kept."; return; }
+  local removing=()
+  mapfile -t removing < <(pacman -Rns --print --print-format '%n' "${still[@]}" 2>/dev/null)
+  if [ ${#removing[@]} -gt ${#still[@]} ]; then
+    info "With their unused dependencies, pacman removes ${#removing[@]}:"
+    columns "${removing[@]}"
   fi
-
-  echo -e "\n${CYAN}${INFO} Summary: ${GREEN}$restored restored${RESET}, ${YELLOW}$skipped skipped${RESET}"
+  if run sudo pacman -Rns "${still[@]}"; then
+    [ "$DRY_RUN" = 1 ] || rm -f "$ADDED_PACKAGES_FILE"
+    ok "packages removed"
+  else
+    warn "pacman did not remove them; nothing was changed"
+  fi
 }
 
 main() {
-  clear
-
-  echo -e "${BOLD}${PURPLE}"
-  echo "==========================================="
-  echo "    Fadilix Hyprland Configuration Restore"
-  echo "          https://github.com/Fadilix"
-  echo "==========================================="
-  echo -e "${RESET}"
-  echo -e "${DIM}This will restore your backed up configurations${RESET}\n"
-
-  # Check if backup directory exists
-  if [ ! -d "$HOME/backup" ]; then
-    echo -e "${RED}${CROSS} No backup directory found at $HOME/backup${RESET}"
-    echo -e "${DIM}Run install.sh first to create backups${RESET}"
-    exit 1
+  require_arch
+  local src
+  if [ -n "$TARGET" ]; then
+    src="$BACKUP_ROOT/$(basename "$TARGET")"
+  elif [ "$CHOOSE" = 1 ]; then
+    src=$(pick_backup)
+  else
+    src=$(original_backup || true)
+    [ -n "$src" ] || die "No original backup recorded. Choose one with ./restore.sh --list"
   fi
+  [ -f "$src/manifest" ] || die "Not a backup: $src"
 
-  echo -e "${BOLD}${WHITE}Configuration folders to restore:${RESET}"
-  for folder in "${folders[@]}"; do
-    if [ -d "$HOME/backup/$folder" ]; then
-      echo -e "  ${GREEN}${CHECK}${RESET} $folder"
-    else
-      echo -e "  ${DIM}${CROSS} $folder (backup not found)${RESET}"
-    fi
-  done
+  title "Hyprland dotfiles" "restore"
+  [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
+  printf '\n'
+  para "Puts back the configs from $(backup_date "$src")"
+  para "$src"
+  [ "$src" = "$(original_backup || true)" ] && para "This is your setup from before the first install."
+  confirm "Replace your current configs with this backup?" y || { info "Nothing changed."; exit 0; }
 
-  echo -e "\n${BOLD}${YELLOW}! Warning: This will overwrite your current configs!${RESET}"
-  echo -e "${WHITE}Continue? ${DIM}(y/N):${RESET} "
-  read -n 1 -r
-  echo
+  section "Safety backup"
+  ok "current configs saved to $(make_backup pre-restore)"
 
-  if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo -e "${YELLOW}Restore cancelled${RESET}"
-    exit 0
+  section "Configs"
+  restore_from "$src"
+
+  remove_added_packages
+
+  section "Done"
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$DRY_RUN" = 0 ]; then
+    hyprctl reload >/dev/null 2>&1 || true
   fi
-
-  echo -e "\n${GREEN}${CHECK} Starting restore...${RESET}"
-
-  restore_configs
-
-  echo -e "\n${BOLD}${GREEN}"
-  echo "==========================================="
-  echo "     Restore Complete!"
-  echo "==========================================="
-  echo -e "${RESET}"
-  echo -e "${GREEN}${CHECK} All done! Please restart your session${RESET}\n"
+  printf '\n'
+  para "Log out and back in so every app picks up the restored configs."
+  printf '\n'
 }
 
 main
-

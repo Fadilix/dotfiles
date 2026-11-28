@@ -69,3 +69,5 @@ hl.window_rule({ name = "dolphin-dialogs", match = { class = "^(org.kde.dolphin)
 hl.window_rule({ name = "kio-progress", match = { class = "^(org.kde.kioworker|kioworker|org.kde.kiod6|kded6)$" }, float = true, center = true })
 -- File pickers (open/save dialogs) float centered at a comfortable size.
 hl.window_rule({ name = "file-picker", match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org.freedesktop.impl.portal.desktop.kde)$" }, float = true, center = true, size = "(monitor_w*0.55) (monitor_h*0.6)" })
+-- Obsidian stays fully opaque so its true black background is not see-through.
+hl.window_rule({ name = "obsidian-opaque", match = { class = "^(md.obsidian.Obsidian|obsidian)$" }, opacity = "1.0 override 1.0 override" })

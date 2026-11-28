@@ -657,7 +657,7 @@ ShellRoot {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 270
                         height: 182
-                        source: "file:///home/fadilix/.config/quickshell/assets/honeypie.gif"
+                        source: Qt.resolvedUrl("assets/honeypie.gif")
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                         playing: musicPanel.playerStatus === "Playing"

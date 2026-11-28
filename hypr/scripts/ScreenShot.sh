@@ -2,7 +2,7 @@
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  ##
 # Screenshots scripts
 
-iDIR="$HOME/.config/swaync/icons"
+iDIR="$HOME/.config/hypr/icons"
 sDIR="$HOME/.config/hypr/scripts"
 notify_cmd_shot="notify-send -h string:x-canonical-private-synchronous:shot-notify -u low -i ${iDIR}/picture.png"
 

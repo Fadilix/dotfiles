@@ -3,7 +3,7 @@
 # Script for Random Wallpaper ( CTRL ALT W)
 
 wallDIR="$HOME/Pictures/wallpapers"
-scriptsDir="$HOME/.config/hypr/scripts"
+themeCmd="$HOME/.config/themes/theme"
 
 focused_monitor=$(hyprctl monitors | awk '/^Monitor/{name=$2} /focused: yes/{print name}')
 
@@ -21,4 +21,8 @@ SWWW_PARAMS="--transition-fps $FPS --transition-type $TYPE --transition-duration
 awww query >/dev/null 2>&1 || (awww-daemon --format xrgb >/dev/null 2>&1 & sleep 0.2)
 awww img -o $focused_monitor "${RANDOMPICS}" $SWWW_PARAMS
 
-${scriptsDir}/WallustSwww.sh
+ln -sf "${RANDOMPICS}" "$HOME/Pictures/wallpapers/Downloaded/walls/current" 2>/dev/null
+
+# Same color step as the wallpaper picker: pywal colors, then the Wallpaper theme follows them.
+python3 -c "import pywal, sys; c = pywal.colors.get(pywal.image.get(sys.argv[1])); pywal.export.every(c)" "${RANDOMPICS}" &&
+  [ "$("$themeCmd" current)" = wallpaper ] && "$themeCmd" refresh >/dev/null

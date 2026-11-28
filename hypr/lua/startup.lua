@@ -17,7 +17,7 @@ local commands = {
     "wl-paste --type image --watch cliphist store",
     "hypridle",
     "/usr/bin/pypr",
-    "/home/fadilix/.local/bin/latto start",
+    home .. "/.local/bin/latto start",
 }
 
 hl.on("hyprland.start", function()

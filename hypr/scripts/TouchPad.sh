@@ -4,7 +4,7 @@
 set -euo pipefail
 
 device="asue1209:00-04f3:319f-touchpad"
-notif="$HOME/.config/swaync/images/bell.png"
+notif="$HOME/.config/hypr/icons/bell.png"
 status_file="${XDG_RUNTIME_DIR:?}/touchpad.status"
 
 if [[ -f "$status_file" ]] && [[ "$(<"$status_file")" == true ]]; then

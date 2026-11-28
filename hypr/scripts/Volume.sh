@@ -2,7 +2,7 @@
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  ##
 # Scripts for volume controls for audio and mic 
 
-iDIR="$HOME/.config/swaync/icons"
+iDIR="$HOME/.config/hypr/icons"
 sDIR="$HOME/.config/hypr/scripts"
 
 show_latto_volume() {
