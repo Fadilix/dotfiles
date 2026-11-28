@@ -63,3 +63,9 @@ hl.layer_rule({ name = "emoji-blur", match = { namespace = "quickshell-emoji" },
 hl.layer_rule({ name = "glass-blur", match = { namespace = "quickshell-glass" }, ignore_alpha = 0.5, blur = true, no_anim = true })
 hl.layer_rule({ name = "layerrule-1", match = { namespace = "overview" }, ignore_alpha = 0, blur = true })
 hl.window_rule({ name = "windowrule-59", match = { title = "^(Picture-in-Picture)$" }, pin = true, float = true, size = "(monitor_w*0.25) (monitor_h*0.25)", move = "((monitor_w*0.72)) ((monitor_h*0.07))" })
+
+-- Dolphin pop-ups (copy/move progress, properties, rename, confirmations) float centered instead of tiling.
+hl.window_rule({ name = "dolphin-dialogs", match = { class = "^(org.kde.dolphin)$", title = "^(Copying|Moving|Deleting|Progress|Properties|Create New|Rename|Confirm|Overwrite|Skip|File Already Exists|Folder Already Exists|Delete Permanently|Move to Trash).*" }, float = true, center = true })
+hl.window_rule({ name = "kio-progress", match = { class = "^(org.kde.kioworker|kioworker|org.kde.kiod6|kded6)$" }, float = true, center = true })
+-- File pickers (open/save dialogs) float centered at a comfortable size.
+hl.window_rule({ name = "file-picker", match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org.freedesktop.impl.portal.desktop.kde)$" }, float = true, center = true, size = "(monitor_w*0.55) (monitor_h*0.6)" })

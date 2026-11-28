@@ -1,0 +1,6 @@
+{
+  "name": "wallpaper",
+  "label": "Wallpaper",
+  "generated": true,
+  "note": "Colors are taken from the current wallpaper (pywal) every time the wallpaper changes."
+}

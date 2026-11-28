@@ -8,10 +8,10 @@ import QtQuick
 PanelWindow {
     id: panel
 
-    property color walForeground: "#cdd6f4"
-    property color walAccent: "#89b4fa"
-    property color walMuted: "#6c7086"
-    readonly property color walRed: "#f38ba8"
+    property color walForeground: Theme.foreground
+    property color walAccent: Theme.accent
+    property color walMuted: Theme.muted
+    readonly property color walRed: Theme.red
     readonly property color surface: Qt.rgba(1, 1, 1, 0.05)
 
     property bool open: false
@@ -20,7 +20,7 @@ PanelWindow {
     property real cardY: -1                 // -1 centers the card vertically
     property real dimOpacity: 0.3
     property real cardRadius: 20
-    property color cardColor: Qt.rgba(0.035, 0.035, 0.05, 0.72)
+    property color cardColor: Theme.cardTint(0.72)
     property color cardBorder: Qt.rgba(1, 1, 1, 0.1)
     property real contentMargin: 18
     property Item focusItem: null

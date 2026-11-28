@@ -30,6 +30,10 @@ folders=(
   "swaync"
   "tmux"
   "yazi"
+  "quickshell"
+  "themes"
+  "qt6ct"
+  "xdg-desktop-portal"
 )
 
 error_exit() {
@@ -88,7 +92,11 @@ fetch_configs() {
       fi
 
       # Copy latest config from ~/.config
-      cp -r "$HOME/.config/$folder" "$PWD/" || error_exit "Failed to fetch $folder"
+      # Skip backups, caches and generated or large files (wallpapers, demo video, compiled agent).
+      rsync -a --delete --exclude='*.bak*' --exclude='*.tgz' --exclude='assets/' --exclude='*usage*.json' \
+        --exclude='app_frecency.json' --exclude='qml_color.json' --exclude='current.json' \
+        --exclude='latto-island/demo/' --exclude='latto-island/bin/latto-agent' --exclude='.latto-install-*' \
+        "$HOME/.config/$folder/" "$PWD/$folder/" || error_exit "Failed to fetch $folder"
       cp "$HOME/.zshrc" "$PWD/"
       echo -e "\n${GREEN}${CHECK} Fetched: $folder${RESET}"
       fetched=$((fetched + 1))

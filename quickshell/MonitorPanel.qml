@@ -13,7 +13,7 @@ GlassPanel {
     focusItem: keyCatcher
 
     readonly property color errorColor: "#E8757E"
-    readonly property color onAccent: "#101015"
+    readonly property color onAccent: Theme.onAccent
     readonly property string mono: "JetBrainsMono Nerd Font"
 
     onOpened: { lastError = ""; refresh() }

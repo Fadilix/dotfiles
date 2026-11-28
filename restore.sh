@@ -29,6 +29,10 @@ folders=(
   "rofi"
   "swaync"
   "tmux"
+  "quickshell"
+  "themes"
+  "qt6ct"
+  "xdg-desktop-portal"
 )
 
 error_exit() {

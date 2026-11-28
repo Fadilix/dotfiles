@@ -90,6 +90,19 @@ removal steps.
 ## 🛠️ Customization
 
 ### Themes
+## Themes (Quickshell, top bar, Dolphin)
+
+Press `Super+Shift+T` for the theme picker, or use the `theme` command:
+
+```sh
+theme list            # themes available, * marks the current one
+theme set nord        # glass, catppuccin-mocha, gruvbox, nord, rose-pine, tokyo-night, wallpaper
+```
+
+A theme recolors the Quickshell panels, the latto bar, Dolphin and other Qt apps (through Kvantum and qt6ct)
+and the folder icons. Fonts, kitty and Neovim are not touched. Themes are JSON files in `themes/themes/`;
+copy one to make your own. `wallpaper` follows the current wallpaper's colors.
+
 Multiple theme options are available. Use the quick settings menu to:
 - Switch between dark/light modes
 - Change Rofi themes

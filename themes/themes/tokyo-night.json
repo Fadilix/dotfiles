@@ -1,0 +1,22 @@
+{
+  "name": "tokyo-night",
+  "label": "Tokyo Night",
+  "crust": "#0f0f14",
+  "mantle": "#16161e",
+  "base": "#1a1b26",
+  "surface0": "#292e42",
+  "surface1": "#3b4261",
+  "surface2": "#414868",
+  "overlay0": "#565f89",
+  "overlay1": "#737aa2",
+  "overlay2": "#828bb8",
+  "subtext0": "#9aa5ce",
+  "subtext1": "#a9b1d6",
+  "text": "#c0caf5",
+  "accent": "#7aa2f7",
+  "accent2": "#bb9af7",
+  "onAccent": "#16161e",
+  "red": "#f7768e",
+  "green": "#9ece6a",
+  "yellow": "#e0af68"
+}

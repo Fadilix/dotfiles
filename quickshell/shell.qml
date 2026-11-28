@@ -5,7 +5,6 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Qt5Compat.GraphicalEffects
 
 ShellRoot {
     id: root
@@ -78,6 +77,12 @@ ShellRoot {
         walMuted: root.walColor8
     }
 
+    ThemePanel {
+        walForeground: root.walForeground
+        walAccent: root.walColor5
+        walMuted: root.walColor8
+    }
+
     PowerPanel {
         walForeground: root.walForeground
         walAccent: root.walColor5
@@ -110,11 +115,9 @@ ShellRoot {
         walMuted: root.walColor8
     }
 
-    property bool dashboardVisible: false
     property bool musicVisible: false
     property bool wifiVisible: false
     property bool btVisible: false
-    property var pfpFiles: []
     property string currentWallpaper: ""
     property bool walApplying: false
 
@@ -132,14 +135,15 @@ ShellRoot {
     property bool btScanning: false
     property string btConnectingMAC: ""
 
-    property color walBackground: "#1e1e2e"
-    property color walForeground: "#cdd6f4"
-    property color walColor1: "#f38ba8"
-    property color walColor2: "#a6e3a1"
-    property color walColor4: "#f9e2af"
-    property color walColor5: "#89b4fa"
-    property color walColor8: "#6c7086"
-    property color walColor13: "#f5c2e7"
+    // Colors come from the current theme (Theme.qml, switched with the "theme" command).
+    readonly property color walBackground: Theme.background
+    readonly property color walForeground: Theme.foreground
+    readonly property color walColor1: Theme.color1
+    readonly property color walColor2: Theme.color2
+    readonly property color walColor4: Theme.color4
+    readonly property color walColor5: Theme.accent
+    readonly property color walColor8: Theme.muted
+    readonly property color walColor13: Theme.accent2
 
     property int monitorWidth: 1920
     property int monitorHeight: 1080
@@ -150,10 +154,6 @@ ShellRoot {
         warpCursorProc.running = true
     }
 
-    function toggleDashboard() {
-        dashboardVisible = !dashboardVisible
-        if (dashboardVisible) { wifiVisible = false; btVisible = false; warpTo(monitorWidth - 210, monitorHeight / 2) }
-    }
     function toggleMusic() {
         musicVisible = !musicVisible
         if (musicVisible) warpTo(monitorWidth / 2, 136)
@@ -161,12 +161,12 @@ ShellRoot {
 
     function toggleWifi() {
         wifiVisible = !wifiVisible
-        if (wifiVisible) { btVisible = false; dashboardVisible = false; refreshWifi(); warpTo(monitorWidth - 160, 250) }
+        if (wifiVisible) { btVisible = false; refreshWifi(); warpTo(monitorWidth - 160, 250) }
     }
 
     function toggleBluetooth() {
         btVisible = !btVisible
-        if (btVisible) { wifiVisible = false; dashboardVisible = false; refreshBluetooth(); warpTo(monitorWidth - 160, 270) }
+        if (btVisible) { wifiVisible = false; refreshBluetooth(); warpTo(monitorWidth - 160, 270) }
     }
 
     function refreshBluetooth() {
@@ -253,29 +253,10 @@ ShellRoot {
         onExited: walColorsProc.running = true
     }
 
+    // Runs after a wallpaper is applied: lets the Wallpaper theme pick up the new pywal colors.
     Process {
         id: walColorsProc
-        command: ["bash", "-c", "cat /home/fadilix/.cache/wal/colors.json"]
-        stdout: SplitParser {
-            splitMarker: ""
-            onRead: data => {
-                try {
-                    var json = JSON.parse(data)
-                    if (json.special) {
-                        root.walBackground = json.special.background || root.walBackground
-                        root.walForeground = json.special.foreground || root.walForeground
-                    }
-                    if (json.colors) {
-                        root.walColor1 = json.colors.color1 || root.walColor1
-                        root.walColor2 = json.colors.color2 || root.walColor2
-                        root.walColor4 = json.colors.color4 || root.walColor4
-                        root.walColor5 = json.colors.color5 || root.walColor5
-                        root.walColor8 = json.colors.color8 || root.walColor8
-                        root.walColor13 = json.colors.color13 || root.walColor13
-                    }
-                } catch(e) {}
-            }
-        }
+        command: ["bash", "-c", "T=$HOME/.config/themes/theme; [ \"$($T current)\" = wallpaper ] && $T refresh >/dev/null; true"]
         onExited: {
             if (root.walApplying) walStepBlur.running = true
         }
@@ -496,694 +477,6 @@ ShellRoot {
         interval: 1500
         repeat: false
         onTriggered: refreshBluetooth()
-    }
-
-    PanelWindow {
-        id: dashboard
-        visible: true
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        focusable: true
-        WlrLayershell.keyboardFocus: root.dashboardVisible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        anchors { top: true; bottom: true; right: true }
-        margins { top: 40; bottom: 10; right: root.dashboardVisible ? 6 : -450 }
-        implicitWidth: 420
-        color: "transparent"
-        Behavior on margins.right { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-
-        property int cpuVal: 0
-        property int ramVal: 0
-        property int diskVal: 0
-        property int batVal: 100
-        property int volVal: 50
-        property int brightVal: 100
-
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.rgba(root.walBackground.r, root.walBackground.g, root.walBackground.b, 0.7)
-            radius: 20
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 20
-                spacing: 15
-
-                Rectangle {
-                    id: profileSection
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: pfpPickerOpen ? 280 : 100
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    clip: true
-                    property bool pfpPickerOpen: false
-                    Behavior on Layout.preferredHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 15
-                        spacing: 15
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 15
-                            Item {
-                                id: pfpContainer
-                                width: 74
-                                height: 74
-                                Rectangle {
-                                    id: pfpBorder
-                                    anchors.fill: parent
-                                    radius: 37
-                                    color: "transparent"
-                                    border.width: 3
-                                    border.color: root.walColor5
-                                }
-                                Image {
-                                    id: pfpImage
-                                    anchors.centerIn: parent
-                                    width: 68
-                                    height: 68
-                                    source: "file:///home/fadilix/.config/quickshell/assets/pfps/pfp.jpg"
-                                    fillMode: Image.PreserveAspectCrop
-                                    smooth: true
-                                    cache: false
-                                    sourceSize.width: 256
-                                    sourceSize.height: 256
-                                    visible: false
-                                    property int reloadTrigger: 0
-                                    function reload() {
-                                        reloadTrigger++
-                                        source = ""
-                                        source = "file:///home/fadilix/.config/quickshell/assets/pfps/pfp.jpg?" + reloadTrigger
-                                    }
-                                }
-                                Rectangle {
-                                    id: pfpMask
-                                    anchors.centerIn: parent
-                                    width: 68
-                                    height: 68
-                                    radius: 34
-                                    visible: false
-                                }
-                                OpacityMask {
-                                    anchors.centerIn: parent
-                                    width: 68
-                                    height: 68
-                                    source: pfpImage
-                                    maskSource: pfpMask
-                                }
-                                Rectangle {
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    width: 22
-                                    height: 22
-                                    radius: 11
-                                    color: root.walColor5
-                                    border.width: 2
-                                    border.color: root.walBackground
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "󰏫"
-                                        color: root.walBackground
-                                        font.pixelSize: 12
-                                        font.family: "JetBrainsMono Nerd Font"
-                                    }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        profileSection.pfpPickerOpen = !profileSection.pfpPickerOpen
-                                        if (profileSection.pfpPickerOpen) {
-                                            root.pfpFiles = []
-                                            pfpListProc.running = true
-                                        }
-                                    }
-                                }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 5
-                                Text {
-                                    text: "Fadilix"
-                                    color: root.walColor5
-                                    font.pixelSize: 26
-                                    font.bold: true
-                                    font.family: "JetBrainsMono Nerd Font"
-                                }
-                                Text {
-                                    id: uptimeText
-                                    text: "up ..."
-                                    color: root.walForeground
-                                    font.pixelSize: 12
-                                    font.family: "JetBrainsMono Nerd Font"
-                                }
-                            }
-                        }
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            color: Qt.rgba(0, 0, 0, 0.3)
-                            radius: 10
-                            visible: profileSection.pfpPickerOpen
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                spacing: 8
-                                Text {
-                                    text: "Choose Avatar"
-                                    color: root.walColor5
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    Layout.alignment: Qt.AlignHCenter
-                                }
-                                Flickable {
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    contentWidth: width
-                                    contentHeight: pfpGrid.height
-                                    clip: true
-                                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                                    GridLayout {
-                                        id: pfpGrid
-                                        width: parent.width
-                                        columns: 6
-                                        rowSpacing: 8
-                                        columnSpacing: 8
-                                        Repeater {
-                                            model: root.pfpFiles
-                                            Item {
-                                                width: 48
-                                                height: 48
-                                                Layout.alignment: Qt.AlignHCenter
-                                                Rectangle {
-                                                    anchors.fill: parent
-                                                    radius: 24
-                                                    color: "transparent"
-                                                    border.width: 2
-                                                    border.color: thumbMa.containsMouse ? root.walColor13 : root.walColor5
-                                                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                                                }
-                                                Image {
-                                                    id: thumbImg
-                                                    anchors.centerIn: parent
-                                                    width: 44
-                                                    height: 44
-                                                    source: "file://" + modelData
-                                                    fillMode: Image.PreserveAspectCrop
-                                                    smooth: true
-                                                    sourceSize.width: 128
-                                                    sourceSize.height: 128
-                                                    visible: false
-                                                }
-                                                Rectangle {
-                                                    id: thumbMask
-                                                    anchors.centerIn: parent
-                                                    width: 44
-                                                    height: 44
-                                                    radius: 22
-                                                    visible: false
-                                                }
-                                                OpacityMask {
-                                                    anchors.centerIn: parent
-                                                    width: 44
-                                                    height: 44
-                                                    source: thumbImg
-                                                    maskSource: thumbMask
-                                                }
-                                                MouseArea {
-                                                    id: thumbMa
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: {
-                                                        setPfpProc.selFile = modelData
-                                                        setPfpProc.running = true
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Process {
-                        id: pfpListProc
-                        command: ["bash", "-c", "find /home/fadilix/.config/quickshell/assets/pfps -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.png' -o -iname '*.gif' \\) ! -name 'pfp.jpg' | sort"]
-                        stdout: SplitParser {
-                            onRead: data => {
-                                var file = data.trim()
-                                if (file.length > 0) {
-                                    var current = root.pfpFiles.slice()
-                                    current.push(file)
-                                    root.pfpFiles = current
-                                }
-                            }
-                        }
-                    }
-                    Process {
-                        id: setPfpProc
-                        property string selFile: ""
-                        command: ["bash", "-c", "cp '" + selFile + "' /home/fadilix/.config/quickshell/assets/pfps/pfp.jpg"]
-                        onExited: {
-                            pfpImage.reload()
-                            profileSection.pfpPickerOpen = false
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 50
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 25
-                        PowerBtn { icon: "⏻"; iconColor: root.walColor2; cmd: "systemctl poweroff" }
-                        PowerBtn { icon: "󰜉"; iconColor: root.walColor13; cmd: "systemctl reboot" }
-                        PowerBtn { icon: "󰌾"; iconColor: root.walColor5; cmd: "hyprlock" }
-                        PowerBtn { icon: "󰒲"; iconColor: root.walColor4; cmd: "systemctl suspend" }
-                        PowerBtn { icon: "󰍃"; iconColor: root.walColor1; cmd: "hyprctl dispatch exit" }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 70
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 15
-                        spacing: 15
-                        Text {
-                            id: batIcon
-                            text: "󰁹"
-                            color: root.walColor2
-                            font.pixelSize: 32
-                            font.family: "JetBrainsMono Nerd Font"
-                        }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                text: "Battery " + dashboard.batVal + "%"
-                                color: root.walForeground
-                                font.pixelSize: 18
-                                font.family: "JetBrainsMono Nerd Font"
-                            }
-                            Text {
-                                id: batStatus
-                                text: "Checking..."
-                                color: root.walColor8
-                                font.pixelSize: 12
-                                font.family: "JetBrainsMono Nerd Font"
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 140
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 30
-                        CircularStat { label: "CPU"; icon: ""; barColor: root.walColor1; value: dashboard.cpuVal }
-                        CircularStat { label: "RAM"; icon: ""; barColor: root.walColor5; value: dashboard.ramVal }
-                        CircularStat { label: "DISK"; icon: ""; barColor: root.walColor4; value: dashboard.diskVal }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 100
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 15
-                        spacing: 15
-                        Row {
-                            width: parent.width
-                            spacing: 10
-                            Text {
-                                width: 25
-                                text: dashboard.volVal == 0 ? "󰝟" : dashboard.volVal < 50 ? "󰖀" : "󰕾"
-                                color: root.walColor4
-                                font.pixelSize: 18
-                                font.family: "JetBrainsMono Nerd Font"
-                                verticalAlignment: Text.AlignVCenter
-                                height: 24
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: volMuteProc.running = true
-                                }
-                                Process {
-                                    id: volMuteProc
-                                    command: ["bash", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"]
-                                    onExited: volProc.running = true
-                                }
-                            }
-                            Rectangle {
-                                id: volSlider
-                                width: parent.width - 75
-                                height: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                radius: 4
-                                color: Qt.rgba(0,0,0,0.3)
-                                Rectangle {
-                                    width: parent.width * dashboard.volVal / 100
-                                    height: parent.height
-                                    radius: 4
-                                    color: root.walColor4
-                                    Behavior on width { NumberAnimation { duration: 100 } }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: function(mouse) {
-                                        var percent = Math.round((mouse.x / parent.width) * 100)
-                                        percent = Math.max(0, Math.min(100, percent))
-                                        dashboard.volVal = percent
-                                        volSetProc.command = ["bash", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (percent / 100).toFixed(2)]
-                                        volSetProc.running = true
-                                    }
-                                    onPositionChanged: function(mouse) {
-                                        if (pressed) {
-                                            var percent = Math.round((mouse.x / parent.width) * 100)
-                                            percent = Math.max(0, Math.min(100, percent))
-                                            dashboard.volVal = percent
-                                            volSetProc.command = ["bash", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (percent / 100).toFixed(2)]
-                                            volSetProc.running = true
-                                        }
-                                    }
-                                }
-                                Process { id: volSetProc }
-                            }
-                            Text {
-                                width: 40
-                                text: dashboard.volVal + "%"
-                                color: root.walColor8
-                                font.pixelSize: 11
-                                font.family: "JetBrainsMono Nerd Font"
-                                horizontalAlignment: Text.AlignRight
-                                verticalAlignment: Text.AlignVCenter
-                                height: 24
-                            }
-                        }
-                        Row {
-                            width: parent.width
-                            spacing: 10
-                            Text {
-                                width: 25
-                                text: dashboard.brightVal < 30 ? "󰃞" : dashboard.brightVal < 70 ? "󰃟" : "󰃠"
-                                color: root.walColor13
-                                font.pixelSize: 18
-                                font.family: "JetBrainsMono Nerd Font"
-                                verticalAlignment: Text.AlignVCenter
-                                height: 24
-                            }
-                            Rectangle {
-                                id: brightSlider
-                                width: parent.width - 75
-                                height: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                radius: 4
-                                color: Qt.rgba(0,0,0,0.3)
-                                Rectangle {
-                                    width: parent.width * dashboard.brightVal / 100
-                                    height: parent.height
-                                    radius: 4
-                                    color: root.walColor13
-                                    Behavior on width { NumberAnimation { duration: 100 } }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: function(mouse) {
-                                        var percent = Math.round((mouse.x / parent.width) * 100)
-                                        percent = Math.max(1, Math.min(100, percent))
-                                        dashboard.brightVal = percent
-                                        brightSetProc.command = ["bash", "-c", "brightnessctl set " + percent + "%"]
-                                        brightSetProc.running = true
-                                    }
-                                    onPositionChanged: function(mouse) {
-                                        if (pressed) {
-                                            var percent = Math.round((mouse.x / parent.width) * 100)
-                                            percent = Math.max(1, Math.min(100, percent))
-                                            dashboard.brightVal = percent
-                                            brightSetProc.command = ["bash", "-c", "brightnessctl set " + percent + "%"]
-                                            brightSetProc.running = true
-                                        }
-                                    }
-                                }
-                                Process { id: brightSetProc }
-                            }
-                            Text {
-                                width: 40
-                                text: dashboard.brightVal + "%"
-                                color: root.walColor8
-                                font.pixelSize: 11
-                                font.family: "JetBrainsMono Nerd Font"
-                                horizontalAlignment: Text.AlignRight
-                                verticalAlignment: Text.AlignVCenter
-                                height: 24
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: Qt.rgba(0, 0, 0, 0.3)
-                    radius: 15
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 15
-                        spacing: 10
-                        Text {
-                            id: timeDisplay
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "12:00:00 AM"
-                            color: root.walColor5
-                            font.pixelSize: 40
-                            font.family: "JetBrainsMono Nerd Font"
-                        }
-                        Text {
-                            id: dateDisplay
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "01.01.2026, Friday"
-                            color: root.walForeground
-                            font.pixelSize: 14
-                            font.family: "JetBrainsMono Nerd Font"
-                        }
-                    }
-                }
-            }
-        }
-
-        component CircularStat: Item {
-            property string label
-            property string icon
-            property color barColor
-            property int value
-            width: 90
-            height: 110
-            Column {
-                anchors.centerIn: parent
-                spacing: 8
-                Item {
-                    width: 70
-                    height: 70
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    Canvas {
-                        anchors.fill: parent
-                        property int statValue: value
-                        onStatValueChanged: requestPaint()
-                        onPaint: {
-                            var ctx = getContext("2d")
-                            ctx.clearRect(0, 0, width, height)
-                            ctx.lineWidth = 5
-                            ctx.lineCap = "round"
-                            ctx.strokeStyle = Qt.rgba(0, 0, 0, 0.3)
-                            ctx.beginPath()
-                            ctx.arc(35, 35, 32, 0, 2 * Math.PI)
-                            ctx.stroke()
-                            ctx.strokeStyle = barColor
-                            ctx.beginPath()
-                            ctx.arc(35, 35, 32, -Math.PI / 2, -Math.PI / 2 + (statValue / 100) * 2 * Math.PI)
-                            ctx.stroke()
-                        }
-                    }
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 2
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: icon
-                            color: barColor
-                            font.pixelSize: 16
-                            font.family: "JetBrainsMono Nerd Font"
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: value + "%"
-                            color: root.walForeground
-                            font.pixelSize: 14
-                            font.family: "JetBrainsMono Nerd Font"
-                        }
-                    }
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: label
-                    color: root.walColor8
-                    font.pixelSize: 11
-                    font.family: "JetBrainsMono Nerd Font"
-                }
-            }
-        }
-
-        component PowerBtn: Rectangle {
-            property string icon
-            property color iconColor
-            property string cmd
-            width: 40
-            height: 40
-            radius: 10
-            color: powerMa.containsMouse ? Qt.rgba(1,1,1,0.1) : "transparent"
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Text {
-                anchors.centerIn: parent
-                text: icon
-                color: iconColor
-                font.pixelSize: 18
-                font.family: "JetBrainsMono Nerd Font"
-            }
-            MouseArea {
-                id: powerMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: cmdProc.running = true
-            }
-            Process {
-                id: cmdProc
-                command: ["bash", "-c", cmd]
-            }
-        }
-
-        Timer {
-            interval: 1000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: {
-                var now = new Date()
-                var hours = now.getHours()
-                var minutes = now.getMinutes()
-                var seconds = now.getSeconds()
-                var ampm = hours >= 12 ? 'PM' : 'AM'
-                hours = hours % 12
-                hours = hours ? hours : 12
-                var h = hours < 10 ? '0' + hours : hours
-                var m = minutes < 10 ? '0' + minutes : minutes
-                var s = seconds < 10 ? '0' + seconds : seconds
-                timeDisplay.text = h + ':' + m + ':' + s + ' ' + ampm
-                dateDisplay.text = Qt.formatDate(now, "dd.MM.yyyy, dddd")
-            }
-        }
-
-        Timer {
-            interval: 2000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: {
-                cpuProc.running = true
-                ramProc.running = true
-                diskProc.running = true
-                batProc.running = true
-                batStatusProc.running = true
-                volProc.running = true
-                brightProc.running = true
-                uptimeProc.running = true
-            }
-        }
-
-        Process {
-            id: cpuProc
-            command: ["bash", "-c", "top -bn1 | grep 'Cpu(s)' | awk '{print int($2 + $4)}'"]
-            stdout: SplitParser { onRead: data => dashboard.cpuVal = parseInt(data) || 0 }
-        }
-        Process {
-            id: ramProc
-            command: ["bash", "-c", "free | awk '/Mem:/ {printf \"%.0f\", $3/$2*100}'"]
-            stdout: SplitParser { onRead: data => dashboard.ramVal = parseInt(data) || 0 }
-        }
-        Process {
-            id: diskProc
-            command: ["bash", "-c", "df / | awk 'NR==2 {gsub(/%/,\"\"); print $5}'"]
-            stdout: SplitParser { onRead: data => dashboard.diskVal = parseInt(data) || 0 }
-        }
-        Process {
-            id: batProc
-            command: ["bash", "-c", "cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo 100"]
-            stdout: SplitParser {
-                onRead: data => {
-                    dashboard.batVal = parseInt(data) || 100
-                    var cap = dashboard.batVal
-                    if (cap >= 90) batIcon.text = "󰁹"
-                    else if (cap >= 80) batIcon.text = "󰂂"
-                    else if (cap >= 70) batIcon.text = "󰂁"
-                    else if (cap >= 60) batIcon.text = "󰂀"
-                    else if (cap >= 50) batIcon.text = "󰁿"
-                    else if (cap >= 40) batIcon.text = "󰁾"
-                    else if (cap >= 30) batIcon.text = "󰁽"
-                    else if (cap >= 20) batIcon.text = "󰁼"
-                    else if (cap >= 10) batIcon.text = "󰁻"
-                    else batIcon.text = "󰁺"
-                }
-            }
-        }
-        Process {
-            id: batStatusProc
-            command: ["bash", "-c", "cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo Unknown"]
-            stdout: SplitParser {
-                onRead: data => {
-                    var status = data.trim()
-                    if (status === "Charging") {
-                        batStatus.text = "Charging"
-                        batIcon.text = "󰂄"
-                    } else if (status === "Full") {
-                        batStatus.text = "Fully charged"
-                    } else {
-                        batStatus.text = "Discharging"
-                    }
-                }
-            }
-        }
-        Process {
-            id: volProc
-            command: ["bash", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf \"%.0f\", $2*100}'"]
-            stdout: SplitParser { onRead: data => dashboard.volVal = parseInt(data) || 0 }
-        }
-        Process {
-            id: brightProc
-            command: ["bash", "-c", "brightnessctl -m | awk -F, '{gsub(/%/,\"\"); print $4}'"]
-            stdout: SplitParser { onRead: data => dashboard.brightVal = parseInt(data) || 100 }
-        }
-        Process {
-            id: uptimeProc
-            command: ["bash", "-c", "uptime -p"]
-            stdout: SplitParser { onRead: data => uptimeText.text = data.trim() }
-        }
     }
 
     PanelWindow {
@@ -2099,10 +1392,6 @@ ShellRoot {
         }
     }
 
-    IpcHandler {
-        target: "dashboard"
-        function toggle() { root.toggleDashboard() }
-    }
     IpcHandler {
         target: "music"
         function toggle() { root.toggleMusic() }

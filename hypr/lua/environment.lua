@@ -19,6 +19,8 @@ local variables = {
     { "ELECTRON_USE_OZONE", "1" },
     { "OZONE_PLATFORM", "wayland" },
     { "MOZ_ENABLE_WAYLAND", "1" },
+    -- Route GTK3 file dialogs through xdg-desktop-portal (FileChooser = kde).
+    { "GTK_USE_PORTAL", "1" },
     { "ELECTRON_OZONE_PLATFORM_HINT", "auto" },
     { "WLR_NO_HARDWARE_CURSORS", "1" },
     { "WLR_RENDERER_ALLOW_SOFTWARE", "1" },

@@ -112,7 +112,7 @@ GlassPanel {
                         text: chip.modelData.name
                         font.pixelSize: 12
                         font.bold: chip.active
-                        color: chip.active ? "#0b0b0f" : panel.walForeground
+                        color: chip.active ? Theme.onAccent : panel.walForeground
                     }
                     MouseArea {
                         id: chipMouse

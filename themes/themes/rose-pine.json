@@ -1,0 +1,22 @@
+{
+  "name": "rose-pine",
+  "label": "Rose Pine",
+  "crust": "#100e17",
+  "mantle": "#16141f",
+  "base": "#191724",
+  "surface0": "#1f1d2e",
+  "surface1": "#26233a",
+  "surface2": "#403d52",
+  "overlay0": "#524f67",
+  "overlay1": "#6e6a86",
+  "overlay2": "#908caa",
+  "subtext0": "#aeaac8",
+  "subtext1": "#c8c5e0",
+  "text": "#e0def4",
+  "accent": "#c4a7e7",
+  "accent2": "#ebbcba",
+  "onAccent": "#191724",
+  "red": "#eb6f92",
+  "green": "#9ccfd8",
+  "yellow": "#f6c177"
+}

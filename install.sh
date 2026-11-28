@@ -29,6 +29,10 @@ folders=(
   "rofi"
   "swaync"
   "tmux"
+  "quickshell"
+  "themes"
+  "qt6ct"
+  "xdg-desktop-portal"
 )
 
 # AUR packages
@@ -153,6 +157,18 @@ copy_folders() {
   echo
 }
 
+# Theme switcher: puts the "theme" command on the PATH and applies the default theme.
+setup_theme() {
+  print_header "Desktop Theme"
+  if [ -x "$HOME/.config/themes/theme" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$HOME/.config/themes/theme" "$HOME/.local/bin/theme"
+    "$HOME/.config/themes/theme" set glass || print_warning "Could not apply the Glass theme (needs Kvantum and Papirus icons)"
+    print_success "Theme set to Glass. Switch with Super+Shift+T or: theme set <name>"
+  fi
+  echo
+}
+
 install_packages() {
   print_header "Installing Packages"
 
@@ -223,6 +239,7 @@ main() {
 
   backup
   copy_folders
+  setup_theme
   install_packages
 
   print_header "Finalizing Setup"

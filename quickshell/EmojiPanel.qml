@@ -10,9 +10,9 @@ import QtQuick.Layouts
 PanelWindow {
     id: panel
 
-    property color walForeground: "#cdd6f4"
-    property color walAccent: "#89b4fa"
-    property color walMuted: "#6c7086"
+    property color walForeground: Theme.foreground
+    property color walAccent: Theme.accent
+    property color walMuted: Theme.muted
 
     readonly property string fontName: "JetBrainsMono Nerd Font"
     readonly property color surface: Qt.rgba(1, 1, 1, 0.05)
@@ -202,7 +202,7 @@ PanelWindow {
         width: Math.min(660, panel.width - 60)
         height: Math.min(560, panel.height - 60)
         radius: 20
-        color: Qt.rgba(0.035, 0.035, 0.05, 0.72)
+        color: Theme.cardTint(0.72)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.1)
         opacity: panel.open ? 1 : 0

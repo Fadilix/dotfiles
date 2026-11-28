@@ -1,0 +1,22 @@
+{
+  "name": "nord",
+  "label": "Nord",
+  "crust": "#1f232b",
+  "mantle": "#272c36",
+  "base": "#2e3440",
+  "surface0": "#3b4252",
+  "surface1": "#434c5e",
+  "surface2": "#4c566a",
+  "overlay0": "#616e88",
+  "overlay1": "#7b88a1",
+  "overlay2": "#8f9bb3",
+  "subtext0": "#b8c2d1",
+  "subtext1": "#d8dee9",
+  "text": "#eceff4",
+  "accent": "#88c0d0",
+  "accent2": "#81a1c1",
+  "onAccent": "#2e3440",
+  "red": "#bf616a",
+  "green": "#a3be8c",
+  "yellow": "#ebcb8b"
+}
